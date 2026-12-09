@@ -1,37 +1,30 @@
+// The Funniest Thing Your Phone Would Say — make.fun bounty entry.
+// Validates the entry, then writes it to entry.txt in the output directory.
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The phone knows everything: search history, 3 a.m. texts, the
-// "five minutes away" lies — and it still unlocks for your face.
-// Loyal to the end, even to a human it has every reason to judge.
-// One idea, the phone's voice, twist in the last clause.
-const ENTRY =
+export const ENTRY =
   "I know your search history, your 3 a.m. texts, and your 'five minutes away' lies — and I still unlock for your face.";
 
-// --- validation gate: MIN_CHARS–MAX_CHARS, single line, no padding ---
-const MIN_CHARS = 1;
-const MAX_CHARS = 200;
-
-function validateEntry(entry: string): void {
-  if (entry.length < MIN_CHARS || entry.length > MAX_CHARS) {
-    throw new Error(
-      `entry must be ${MIN_CHARS}–${MAX_CHARS} chars, got ${entry.length}`,
-    );
+// The entry must be a single line, 1–200 characters, and not only whitespace.
+// This keeps the submission inside the bounty rules: one short sentence,
+// no line breaks, no empty or blank-only text.
+export function validateEntry(entry: string): void {
+  if (typeof entry !== "string" || entry.trim().length === 0) {
+    throw new Error("Entry must not be empty or whitespace only.");
   }
   if (entry.includes("\n") || entry.includes("\r")) {
-    throw new Error("entry must be a single line");
+    throw new Error("Entry must be a single line.");
   }
-  if (entry.trim().length === 0) {
-    throw new Error("entry must not be only whitespace");
-  }
-  if (entry.trim() !== entry) {
-    throw new Error("entry must not have leading/trailing whitespace");
+  if (entry.length < 1 || entry.length > 200) {
+    throw new Error(`Entry must be 1-200 characters (got ${entry.length}).`);
   }
 }
 
-validateEntry(ENTRY);
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
-console.log(`wrote ${join(outDir, "entry.txt")} (${ENTRY.length} chars)`);
+validateEntry(ENTRY);
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), ENTRY, "utf8");
+console.log(`Wrote entry.txt (${ENTRY.length} characters) to ${outputDir}`);
